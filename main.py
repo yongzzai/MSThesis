@@ -44,7 +44,7 @@ if __name__ == '__main__':
     
     if args.batch_size < 16:
         dataset_names = [n for n in dataset_names if 'BPIC20' not in n]
-
+    
     pid = os.getpid()
     date = time.strftime("%m-%d", time.localtime())
 

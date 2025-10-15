@@ -19,7 +19,7 @@ class GraphEncoder(nn.Module):
                             out_channels=hidden_dim,
                             heads=2, dropout=dropout)
         self.act1 = nn.PReLU()
-
+        
         self.conv2 = GATConv(in_channels=hidden_dim*2,
                             out_channels=hidden_dim,
                             heads=2, dropout=dropout)
@@ -37,6 +37,7 @@ class GraphEncoder(nn.Module):
 
         h = self.act1(self.conv1(x_emb, edge_index))
         h = F.dropout(h, p=self.p, training=self.training)
+                
         out_conv = self.conv2(h, edge_index)    # Shape(num_nodes, 2H)
         hidden = self.aggr(x=out_conv, index=batch_idx)
         return out_conv, hidden     # Shape(num_nodes, 2H), Shape(num_graphs, 2H)
@@ -188,12 +189,6 @@ class AttrDecoder(nn.Module):
         self.norm = nn.LayerNorm(hidden_dim)
 
         self.tfEmbedder = nn.Embedding(input_dim, emb_dim, padding_idx=0)
-
-        self.gru = nn.GRU(input_size=hidden_dim + emb_dim,      # tfembedding, attn_out, autoregressive_act
-                          hidden_size=hidden_dim,
-                          num_layers=num_dec_layers,
-                          dropout=dropout if num_dec_layers > 1 else 0.0,
-                          batch_first=True)
 
         self.gru = nn.GRU(input_size=hidden_dim*2 + emb_dim,      # tfembedding, attn_out, autoregressive_act
                           hidden_size=hidden_dim,
